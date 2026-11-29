@@ -36,7 +36,7 @@ test("user-authored lesson labels are rendered as text instead of HTML",()=>{
 });
 test("service worker precaches the deployed Firebase config",()=>{
  const sw=read("sw.js");
- assert.match(sw,/auth-security-v31/);
+ assert.match(sw,/const CACHE='bansuri-guru-[a-z0-9-]+'/);
  assert.match(sw,/\.\/firebase-config\.js/);
 });
 test("secure Firestore policy has user-bound backup and deny-by-default fallback",()=>{

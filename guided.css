@@ -17,3 +17,36 @@
 .guided-row{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:10px 0}.guided-row label{font-size:12px;display:flex;align-items:center;gap:5px;margin:0}.guided-row label:first-child input{width:70px}.guided-row label input[type=checkbox]{width:auto}.guided-controls{margin:13px 0}.guided-controls button{font-size:12px;padding:9px 10px}.guided-controls button:disabled{opacity:.4;cursor:default}
 .guided-tip{border-left:3px solid #ba8d45;background:#fbf4e6;padding:10px;font-size:12px;color:#725a38;border-radius:5px}.guided-disclaimer{font-size:11px;color:#7b8f7f;margin:8px 0}
 @media(max-width:420px){.guided-note-section{grid-template-columns:1fr}.guided-controls button{flex-grow:1}}
+
+/* Keep the practice controls and pitch feedback together as exercises scroll. */
+.guided-card{overflow:visible;margin-bottom:14px}
+.guided-session-status{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 12px}
+.guided-card .timer{font-size:clamp(23px,4vw,34px);margin:0}
+.practice-monitor{position:sticky;top:0;z-index:10;background:#fffefa;padding:6px 0}
+.practice-monitor .practice-primary-actions{display:flex;gap:8px;margin:0 0 6px}
+.practice-primary-actions button{min-height:44px}
+.practice-monitor .pitch-meter{margin:6px 0 0;padding:7px 10px}
+.practice-monitor .pitch-meter-head{margin-bottom:4px}
+.practice-monitor .pitch-meter-gauge{height:10px}
+.practice-monitor .pitch-meter-needle{top:-4px;height:18px}
+main:has(#practice:not(.hidden),#quest:not(.hidden)) .flute-livebar{position:static}
+.practice-monitor .guided-note-section{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+.practice-monitor :is(.guided-target,.guided-feedback){min-height:0;padding:8px 11px;gap:2px}
+.practice-monitor :is(.guided-target,.guided-feedback) strong{font-size:clamp(18px,4vw,25px);line-height:1.15}
+@media(max-width:680px){
+  main:has(#practice:not(.hidden),#quest:not(.hidden)){padding:8px 10px 40px}
+  main:has(#practice:not(.hidden),#quest:not(.hidden)) > :is(.hero,.metrics){display:none}
+  main:has(#practice:not(.hidden),#quest:not(.hidden)) #nav{flex-wrap:nowrap;overflow-x:auto;margin:0 0 8px;padding:2px 2px 5px}
+  main:has(#practice:not(.hidden),#quest:not(.hidden)) #nav button{flex:none;white-space:nowrap}
+  .guided-header h2{font-size:20px}
+  .practice-primary-actions button{flex:1}
+}
+@media(max-height:480px){
+  .practice-monitor{position:static}
+}
+@media(max-width:680px){
+  #practice .guided-card{padding:12px}
+  main:has(#practice:not(.hidden),#quest:not(.hidden)) .flute-livebar{gap:5px 8px;margin:6px 0;padding:6px 8px}
+  main:has(#practice:not(.hidden),#quest:not(.hidden)) .flute-livebar label[for="activeFlute"]{flex:1 0 100%;flex-wrap:nowrap}
+  #activeFlute{flex:1;min-width:0}
+}

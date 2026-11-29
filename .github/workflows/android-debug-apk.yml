@@ -1,0 +1,33 @@
+name: Android APK (experimental)
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/android-capacitor-apk]
+    paths: ['capacitor.config.json', 'package.json', 'scripts/prepare-android.mjs', '.github/workflows/android-debug-apk.yml']
+jobs:
+  debug-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Create Android native project
+        run: npm run android:init
+      - name: Build Android debug APK
+        working-directory: android
+        run: bash ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bansuri-guru-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

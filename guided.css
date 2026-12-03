@@ -50,3 +50,7 @@ main:has(#practice:not(.hidden),#quest:not(.hidden)) .flute-livebar{position:sta
   main:has(#practice:not(.hidden),#quest:not(.hidden)) .flute-livebar label[for="activeFlute"]{flex:1 0 100%;flex-wrap:nowrap}
   #activeFlute{flex:1;min-width:0}
 }
+
+/* Mobile compact practice status; keep the monitor visible without covering swaras. */
+.practice-awake-status{display:block;color:#60766a;font-size:11px;font-weight:650;padding:0 3px 4px}
+@media(max-width:680px){.practice-monitor{max-height:min(56vh,310px);overflow-y:auto;overscroll-behavior:contain}.practice-monitor .pitch-meter{padding:5px 8px}.guided-session-status{gap:4px}.guided-card{padding:12px}.guided-card .guided-header{gap:4px}.guided-card .guided-header h2{font-size:17px;margin:3px 0}}

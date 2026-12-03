@@ -3,7 +3,6 @@ on:
   workflow_dispatch:
   push:
     branches: [feature/android-capacitor-apk]
-    paths: ['capacitor.config.json', 'package.json', 'scripts/prepare-android.mjs', '.github/workflows/android-debug-apk.yml']
 jobs:
   debug-apk:
     runs-on: ubuntu-latest
@@ -24,6 +23,12 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --version
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Check practice code and regression tests
+        run: |
+          node --check practice-awake.js
+          node --check guided.js
+          node --check sur-quest.js
+          npm run test:smoke
       - name: Create Android native project
         run: npm run android:init
       - name: Build Android debug APK

@@ -1,4 +1,4 @@
-/* Bundled into Android APK only. Web builds keep Firebase signInWithPopup. */
+/* Bundled into Android APK only. Browser sign-in remains separate. */
 import { GoogleSignIn } from '@capawesome/capacitor-google-sign-in';
 let preparedId = '';
 function webClientId() {

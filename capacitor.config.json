@@ -1,0 +1,11 @@
+{
+  "appId": "in.bansuriguru.app",
+  "appName": "Bansuri Guru",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

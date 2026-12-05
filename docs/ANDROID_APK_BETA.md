@@ -19,3 +19,34 @@ This Android project is built with Capacitor 8 and the existing static Bansuri G
 6. Review icons, splash screen, small-screen layouts, offline behavior, permissions and Google Play testing requirements.
 
 Do not commit signing keys, passwords, service account credentials, or private Firebase credentials to GitHub.
+
+
+## Android Google login — one-time setup (required)
+
+The APK does **not** use Firebase browser redirect/popup login. It uses the native
+Google account picker, passes the Google ID token to Firebase
+`signInWithCredential(GoogleAuthProvider.credential(token))`, and continues using
+the same Firebase Auth user for Firestore rules and backups. The normal website
+continues to use `signInWithPopup`.
+
+To authorize the installed APK:
+
+1. Open the current successful Android APK GitHub Actions run. Under **Show APK signing certificate SHA-1 for Firebase registration**, copy its SHA1 fingerprint. It applies only to the APK from that exact build because GitHub currently creates an ephemeral debug signing certificate.
+2. In Firebase Console > Project settings > Your apps, register an **Android** app with package `in.bansuriguru.app` if one has not been registered already. Add the copied SHA-1 fingerprint. Confirm Google authentication is enabled. If necessary, also confirm that Google Cloud Console Credentials has an **Android OAuth 2.0 client** for this exact package and SHA-1.
+3. In Firebase Console > Authentication > Sign-in method > Google, copy the **Web SDK configuration Web client ID** (public, ends with `.apps.googleusercontent.com`). Set it as the GitHub repository **Actions variable** `BANSURI_GOOGLE_WEB_CLIENT_ID` before creating the APK; or enter the same ID in the one-time Android app prompt upon tapping Google Sign-In.
+4. Re-open the application and use Google & Backup > Sign in with Google. Android should open its native Google account picker. Check the account name and verify cloud data in that same account.
+
+**Debug signing warning:** Each GitHub-hosted runner may use a different ephemeral
+debug key. Register the SHA-1 **for the exact APK you installed**. For a stable
+beta and release distribution, configure a secure, persistent signing keystore via
+GitHub Actions secrets (never commit keys or passwords). Google Play requires
+the SHA-1 from **Play App Signing** for APK/AAB versions distributed through Play.
+
+## Compact native layout
+
+Android builds add the `android-ui.js` and `android-ui.css` files to the
+packaged WebView only. Practice and Sur Quest have quick tabs at the top,
+a collapsed flute setup control, and controls for Start/Pause, microphone,
+current note, detected pitch, tuning meter and exercise navigation.
+The active session wake-lock is released upon pause, navigation, completion
+or app backgrounding. Verify actual layout/behavior on a phone before release.

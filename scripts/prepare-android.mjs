@@ -28,9 +28,9 @@ const htmlPath = join(dest, 'index.html');
 let html = await readFile(htmlPath, 'utf8');
 const cloudTag = '<script type="module" src="./cloud.js"></script>';
 if (!html.includes(cloudTag)) throw new Error('Bansuri Guru cloud.js script tag not found');
-html = html.replace('</head>', '<link rel="stylesheet" href="./android-ui.css"></head>');
+html = html.replace('</head>', '<link rel="stylesheet" href="./android-ui.css"><link rel="stylesheet" href="./android-focus.css"></head>');
 html = html.replace(cloudTag,
   '<script src="./android-google-config.js"></script><script src="./native-google-auth.js"></script>' + cloudTag);
-html = html.replace('</body></html>', '<script src="./android-ui.js"></script></body></html>');
+html = html.replace('</body></html>', '<script src="./android-ui.js"></script><script src="./android-focus.js"></script></body></html>');
 await writeFile(htmlPath, html);
 console.log('Prepared native Android assets (native Google login + focused practice view).');

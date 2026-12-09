@@ -29,6 +29,7 @@ jobs:
           node --check guided.js
           node --check sur-quest.js
           node --check android-ui.js
+          node --check android-focus.js
           node --check scripts/native-google-auth.js
           node --test tests/android-readiness.test.mjs
           npm run test:smoke

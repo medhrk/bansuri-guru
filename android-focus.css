@@ -1,0 +1,21 @@
+/* Native Android immersive teaching screen. Reuses the real microphone controls and pitch meter. */
+.bansuri-full-practice{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;overscroll-behavior:contain;background:#0d1a15;color:#e7f5ec;font:14px/1.4 system-ui,sans-serif;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.bansuri-focus-open{overflow:hidden}
+.bfp-header{background:#17362a!important;color:#e8f3ed!important;display:flex!important;align-items:center;gap:12px;padding:8px 12px!important;flex-wrap:nowrap!important}
+.bfp-header button{background:#304a3b;color:#fff;border:0;min-height:40px;padding:8px 11px;font-size:13px;white-space:nowrap}
+.bfp-heading{display:flex;flex:1;flex-direction:column;min-width:0}
+.bfp-heading strong{font-size:15px}.bfp-heading small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#bdcfbf}
+.bfp-clock{display:flex;flex-direction:column;text-align:right}.bfp-clock strong{font-variant-numeric:tabular-nums;font-size:20px}.bfp-clock small{font-size:10px;color:#b6d4c1}
+.bfp-body{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-rows:auto auto minmax(180px,1fr);gap:8px;padding:8px}
+.bfp-sequence{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f1d69b;letter-spacing:2px;font-size:19px;font-weight:750;text-align:center;padding:4px}
+.bfp-monitor .practice-monitor{position:static!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:8px!important;background:#fcfaf3;color:#203b30;border-radius:12px}
+.bfp-monitor .practice-primary-actions button{min-height:42px}
+.bfp-monitor .pitch-meter{margin:3px 0!important;padding:5px!important}
+.bfp-monitor .practice-awake-status{color:#64786a}
+.bfp-chart-panel{min-height:175px;background:#142720;border:1px solid #345544;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.bfp-chart-title{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}.bfp-chart-title strong{font-size:13px}.bfp-chart-title small{font-size:10px;color:#aec1b4}
+.bfp-graph{width:100%;height:clamp(130px,20vh,235px);display:block;border-radius:8px}
+.bfp-feedback{text-align:center;color:#b0eec5;font-size:16px}
+.bfp-accuracy{text-align:center;display:flex;justify-content:center;align-items:center;gap:8px}.bfp-accuracy strong{font-size:21px;color:#bde8c6}.bfp-accuracy small{font-size:10px;color:#adc2b3}
+@media(orientation:landscape){.bfp-body{grid-template-columns:minmax(280px,.9fr) minmax(350px,1.2fr);grid-template-rows:auto minmax(0,1fr)}.bfp-sequence{grid-column:1/-1}.bfp-chart-panel{min-height:0}.bfp-graph{height:clamp(110px,36vh,240px)}.bfp-monitor{align-self:start}}
+@media(max-height:680px) and (orientation:portrait){.bfp-body{gap:4px;padding:4px}.bfp-sequence{font-size:15px;padding:1px}.bfp-header{padding:4px 8px!important}.bfp-graph{height:clamp(110px,17vh,180px)}.bfp-chart-panel{gap:3px;min-height:140px;padding:5px}}

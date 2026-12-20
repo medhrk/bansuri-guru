@@ -56,3 +56,5 @@
 
 /* Beginner home uses the shared navigation instead of a second practice bar. */
 .bansuri-apk #nav{max-height:none;overflow:visible;gap:4px;padding:5px 0;margin:0 0 8px}.bansuri-apk #nav>button,.bansuri-apk #nav summary{min-height:42px;padding:7px 5px;font-size:12px}.bansuri-apk #nav .bj-menu button{font-size:13px;min-height:43px}.bansuri-apk main{padding:7px 12px 28px}.bansuri-apk .practice-monitor{top:52px}
+
+.bansuri-apk .apk-quickbar{position:static;padding:0;margin:0 0 5px}.bansuri-apk .apk-quickbar:empty{display:none}.bansuri-apk .apk-quickbar button{min-height:38px;text-align:center}

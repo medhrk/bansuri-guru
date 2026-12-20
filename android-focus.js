@@ -1,10 +1,11 @@
-/* Full-screen Android riyaz: reuse original live analyser, microphone buttons and meter. */
+/* Explicit focus view for web and Android, preserving the original session controls. */
 (() => {
   'use strict';
   let active = '', overlay = null, monitor = null, placeholder = null, chartTimer = null, samples = [], lastSample = 0, startedAt = 0;
   let graph, ctx, chartWidth = 0, chartHeight = 0, chartLastTime = 0;
   const $ = id => document.getElementById(id);
-  const isNative = () => !!window.Capacitor?.isNativePlatform?.();
+  let moved = [];
+  const tolerance = () => active==='quest'?25:35;
   const source = mode => mode === 'quest' ? $('quest') : $('practice');
   const elements = mode => ({
     monitor: source(mode)?.querySelector('.practice-monitor'),
@@ -40,25 +41,27 @@
     const note = e.note?.textContent?.trim() || '';
     if (playing && target && current) {
       const diff = Math.max(-150,Math.min(150,cents(current,target)));
-      samples.push({t:now, diff, good:Math.abs(diff)<=35, note, target, current});
+      samples.push({t:now, diff, good:Math.abs(diff)<=tolerance(), note, target, current});
       if (samples.length>900) samples.shift();
     }
     const latest = samples.slice(-120);
     const inTune = latest.filter(s => s.good).length;
     const rate = latest.length ? Math.round(inTune/latest.length*100) : null;
     overlay.querySelector('[data-live-accuracy]').textContent = rate===null ? '—' : rate+'%';
-    overlay.querySelector('[data-live-accuracy-caption]').textContent = rate===null ? 'Play a note to begin' : 'Recent pitch samples within ±35 cents';
+    overlay.querySelector('[data-live-accuracy-caption]').textContent = rate===null ? 'Play a note to begin' : 'Recent pitch samples within ±'+tolerance()+' cents';
     overlay.querySelector('[data-mode-title]').textContent = e.name?.textContent?.trim() || 'Guided practice';
     overlay.querySelector('[data-session-time]').textContent = e.time?.textContent?.trim() || '0:00';
     overlay.querySelector('[data-session-label]').textContent = e.status?.textContent?.trim() || 'Ready';
-    overlay.querySelector('[data-current-phrase]').textContent = Array.from(e.sequence?.querySelectorAll('.guided-swara,.sq-highway span') || []).map(el=>el.textContent.trim()).join('  ') || 'Play the indicated swara';
+    const phrase=overlay.querySelector('[data-current-phrase]');
+    const parts=Array.from(e.sequence?.children||[]), at=parts.findIndex(el=>el.classList.contains('now'));
+    phrase.textContent=parts.length?parts.slice(Math.max(0,at-3),Math.max(0,at-3)+9).map(el=>el.textContent.trim()).join('  '):'Play the indicated swara';
     const feedback = overlay.querySelector('[data-live-feedback]');
     if (!playing) feedback.textContent = 'Start or resume to track your sur';
     else if (!target) feedback.textContent = 'Rest / breathe';
     else if (!current) feedback.textContent = 'Listening for flute…';
     else {
       const delta = cents(current,target);
-      feedback.textContent = Math.abs(delta) <= 35 ? '✓ In tune' : delta < 0 ? '↑ Raise your pitch' : '↓ Lower your pitch';
+      feedback.textContent = Math.abs(delta) <= tolerance() ? '✓ In tune' : delta < 0 ? '↑ Raise your pitch' : '↓ Lower your pitch';
     }
     draw(now, target, current, playing);
   }
@@ -79,9 +82,10 @@
     ctx.fillStyle = '#101e1b'; ctx.fillRect(0,0,w,h);
     const center = h/2, scale=(h-26)/320;
     ctx.font='11px system-ui';ctx.textAlign='left';
-    for (const threshold of [-100,-35,0,35,100]) {
+    const tol=tolerance();
+    for (const threshold of [-100,-tol,0,tol,100]) {
       const y=center-threshold*scale;
-      ctx.strokeStyle=threshold===0?'#79b68e':Math.abs(threshold)===35?'#4f8164':'#31473b';
+      ctx.strokeStyle=threshold===0?'#79b68e':Math.abs(threshold)===tol?'#4f8164':'#31473b';
       ctx.lineWidth=threshold===0?2:1;
       ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();
       if(threshold===0){ctx.fillStyle='#a8dac0';ctx.fillText('TARGET',7,y-5);}
@@ -103,10 +107,11 @@
     ctx.fillStyle='#93ac9d';ctx.textAlign='right';ctx.fillText('12 seconds → now',w-8,h-7);
   }
   function open(mode) {
-    if (!isNative() || !['quest','guided'].includes(mode)) return;
+    if (!['quest','guided'].includes(mode) || source(mode)?.classList.contains('hidden')) return false;
+    if (active===mode) return true;
     if (active) close();
     const e=elements(mode);
-    if (!e.monitor) return;
+    if (!e.monitor) return false;
     active=mode;
     overlay=dom('section','bansuri-full-practice');
     overlay.setAttribute('role','dialog');overlay.setAttribute('aria-label','Full-screen bansuri practice');
@@ -128,9 +133,19 @@
     e.monitor.parentNode.insertBefore(placeholder,e.monitor);
     monitor=e.monitor;
     monitorShell.appendChild(monitor);
+    // Keep the actual hold counter and action controls visible inside Focus.
+    // Every moved node is restored to its original position on exit.
+    moved=[];
+    const hold=$(mode==='quest'?'sqHold':'guidedHold');
+    const actions=mode==='quest'?source(mode).querySelector('.sq-main .sq-buttons:has([data-act="hear"])'):source(mode).querySelector('.guided-controls');
+    for(const node of [hold,actions]){
+      if(!node||monitor.contains(node))continue;
+      const anchor=document.createComment('focus control position');
+      node.parentNode.insertBefore(anchor,node);moved.push({node,anchor});monitor.appendChild(node);
+    }
     const graphPanel=dom('div','bfp-chart-panel');
     const graphTitle=dom('div','bfp-chart-title');
-    graphTitle.append(dom('strong','', 'Live pitch trail'),dom('small','', 'Center = correct note · each line ±35 cents'));
+    graphTitle.append(dom('strong','', 'Live pitch trail'),dom('small','', 'Center = correct note · green band ±'+tolerance()+' cents'));
     graph=dom('canvas','bfp-graph');graph.setAttribute('aria-label','Live pitch deviation during the last twelve seconds');
     const feedback=dom('strong','bfp-feedback','Start practising');feedback.dataset.liveFeedback='';
     const accuracy=dom('div','bfp-accuracy');
@@ -140,45 +155,38 @@
     graphPanel.append(graphTitle,graph,feedback,accuracy);
     body.append(sequence,monitorShell,graphPanel);
     overlay.append(header,body);
-    document.body.appendChild(overlay);
+    // The quest's click handler is delegated to its section. Keep the overlay
+    // inside that section instead of moving its buttons outside the event tree.
+    source(mode).appendChild(overlay);
     document.body.classList.add('bansuri-focus-open');
     samples=[];startedAt=performance.now();lastSample=0;
     resize();
     chartTimer=setInterval(addSample,110);
     addSample();
-    // CSS fixed overlay remains full-screen even on WebViews that deny fullscreen API.
-    overlay.requestFullscreen?.().catch(()=>{});
+    // A fixed overlay is reliable in WebView and does not depend on browser fullscreen permission.
+    exit.focus?.();
+    return true;
   }
   function close() {
     if (!active)return;
     clearInterval(chartTimer);chartTimer=null;
+    for(const {node,anchor} of moved){if(anchor.parentNode)anchor.parentNode.replaceChild(node,anchor);}
+    moved=[];
     if (placeholder?.parentNode && monitor) placeholder.parentNode.replaceChild(monitor,placeholder);
-    if(document.fullscreenElement===overlay)document.exitFullscreen?.().catch(()=>{});
     overlay?.remove();
     overlay=null;monitor=null;placeholder=null;graph=null;ctx=null;active='';
     document.body.classList.remove('bansuri-focus-open');
+    document.querySelector('#practice-modebar [data-practice-open="focus-current"]')?.focus?.();
   }
   function start() {
-    if (!isNative()) return;
-    // Provide a manual Focus button, and automatically focus when guided/quest Start is pressed.
-    const quick=document.querySelector('.apk-quickbar');
-    if (!quick || quick.querySelector('[data-focus-launch]')) return;
-    const launch=dom('button','','⛶ Focus');launch.dataset.focusLaunch='';
-    launch.onclick=()=>open($('quest')&&!$('quest').classList.contains('hidden')?'quest':'guided');
-    quick.appendChild(launch);
-    document.addEventListener('click',e=>{
-      if (e.target.closest('[data-focus-launch]')) return;
-      const button=e.target.closest('#sqStart,#start');
-      if(!button || active) return;
-      const mode=button.id==='sqStart'?'quest':'guided';
-      // Start handler runs on its existing button; enter focus on the next task.
-      setTimeout(()=>{const state=elements(mode).status?.textContent;if(state==='Playing'||state==='Practising')open(mode);},0);
-    },true);
-    document.addEventListener('fullscreenchange',()=>{if(active && document.fullscreenElement!==overlay)close();});
-    document.addEventListener('visibilitychange',()=>{if(document.hidden&&active){/* retain view but no screen awake when backgrounded */}});
+    // Focus is an intentional user action, never forced when tapping Start.
+    window.bansuriFocus={open,close,isOpen:()=>!!active};
+    window.addEventListener('bansuri-page-changed',e=>{if(active&&e.detail.name!==(active==='quest'?'quest':'practice'))close();});
     window.addEventListener('bansuri-quest-finished',()=>{if(active==='quest')close();});
+    window.addEventListener('bansuri-guided-finished',()=>{if(active==='guided')close();});
+    window.addEventListener('resize',()=>{if(active)resize()});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active)close();});
     window.addEventListener('pagehide',close);
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+  start();
 })();
-

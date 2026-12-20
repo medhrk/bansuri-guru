@@ -9,10 +9,6 @@
     if (!nav || !main || !flute) return;
     const quick = document.createElement('div');
     quick.className = 'apk-quickbar';
-    const practice = document.createElement('button');
-    practice.textContent = '▶ Practice'; practice.onclick = () => window.tab('practice');
-    const quest = document.createElement('button');
-    quest.textContent = '🎯 Sur Quest'; quest.onclick = () => window.tab('quest');
     const fluteSettings = document.createElement('details');
     fluteSettings.className = 'apk-flute-settings';
     const summary = document.createElement('summary');
@@ -20,9 +16,8 @@
     fluteSettings.appendChild(summary);
     flute.parentNode.insertBefore(fluteSettings, flute);
     fluteSettings.appendChild(flute);
-    const home = document.createElement('button'); home.textContent = 'Home'; home.onclick = () => window.tab('home');
-    quick.append(home, practice, quest);
-    // Primary navigation remains available in the redesigned experience.
+    // Keep the existing full-screen Focus entry point without duplicating navigation.
+    nav.insertAdjacentElement('afterend', quick);
     quick.hidden = true;
     const guidedControls = document.querySelector('#practice .guided-controls');
     const guidedMonitor = document.querySelector('#practice .practice-monitor');
@@ -42,8 +37,8 @@
         oldTab(name);
         const focused = name === 'practice' || name === 'quest';
         document.body.classList.toggle('apk-practice-active', focused);
-        fluteSettings.hidden = !focused;
-        quick.querySelectorAll('button').forEach((button, i) => button.classList.toggle('active', name === ['home','practice','quest'][i]));
+        fluteSettings.hidden = !['practice','quest','curriculum','sargam','fingering','improv','tools'].includes(name);
+        quick.hidden = !focused;
       };
       window.tab('home');
     }

@@ -5,11 +5,24 @@
   "scripts": {
     "test:rules": "firebase emulators:exec --only firestore \"node --test tests/firestore.rules.test.mjs\"",
     "test:syntax": "node --check firebase-config.js && node --check cloud.js && node --check live-teacher.js && node --check raag-improvisation.js",
-    "test:smoke": "node --test tests/production-smoke.test.mjs"
+    "test:smoke": "node --test tests/production-smoke.test.mjs",
+    "android:assets": "node scripts/prepare-android.mjs",
+    "android:init": "npm run android:assets && npx cap add android && npm run android:configure",
+    "android:sync": "npm run android:assets && npx cap sync android && npm run android:configure",
+    "android:open": "npx cap open android",
+    "android:configure": "node scripts/configure-android.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.0",
     "firebase": "^12.0.0",
-    "firebase-tools": "^14.0.0"
+    "firebase-tools": "^14.0.0",
+    "@capacitor/cli": "^8.0.0",
+    "esbuild": "^0.27.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor-community/keep-awake": "^8.0.1",
+    "@capawesome/capacitor-google-sign-in": "^0.1.4"
   }
 }

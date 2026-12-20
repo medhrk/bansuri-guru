@@ -20,8 +20,10 @@
     fluteSettings.appendChild(summary);
     flute.parentNode.insertBefore(fluteSettings, flute);
     fluteSettings.appendChild(flute);
-    quick.append(practice, quest);
-    nav.parentNode.insertBefore(quick, nav);
+    const home = document.createElement('button'); home.textContent = 'Home'; home.onclick = () => window.tab('home');
+    quick.append(home, practice, quest);
+    // Primary navigation remains available in the redesigned experience.
+    quick.hidden = true;
     const guidedControls = document.querySelector('#practice .guided-controls');
     const guidedMonitor = document.querySelector('#practice .practice-monitor');
     if (guidedControls && guidedMonitor) {
@@ -41,11 +43,12 @@
         const focused = name === 'practice' || name === 'quest';
         document.body.classList.toggle('apk-practice-active', focused);
         fluteSettings.hidden = !focused;
-        quick.querySelectorAll('button').forEach((button, i) => button.classList.toggle('active', name === (i === 0 ? 'practice' : 'quest')));
+        quick.querySelectorAll('button').forEach((button, i) => button.classList.toggle('active', name === ['home','practice','quest'][i]));
       };
-      window.tab('practice');
+      window.tab('home');
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once:true});
   else start();
 })();
+

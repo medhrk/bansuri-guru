@@ -176,7 +176,9 @@
     },true);
     document.addEventListener('fullscreenchange',()=>{if(active && document.fullscreenElement!==overlay)close();});
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&active){/* retain view but no screen awake when backgrounded */}});
+    window.addEventListener('bansuri-quest-finished',()=>{if(active==='quest')close();});
     window.addEventListener('pagehide',close);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
+

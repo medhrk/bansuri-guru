@@ -7,8 +7,8 @@
     const main = document.querySelector('main');
     const flute = document.getElementById('fluteLivebar');
     if (!nav || !main || !flute) return;
-    const quick = document.createElement('div');
-    quick.className = 'apk-quickbar';
+    const quick = document.getElementById('practice-modebar');
+    if(quick)quick.classList.add('apk-quickbar');
     const fluteSettings = document.createElement('details');
     fluteSettings.className = 'apk-flute-settings';
     const summary = document.createElement('summary');
@@ -16,9 +16,7 @@
     fluteSettings.appendChild(summary);
     flute.parentNode.insertBefore(fluteSettings, flute);
     fluteSettings.appendChild(flute);
-    // Keep the existing full-screen Focus entry point without duplicating navigation.
-    nav.insertAdjacentElement('afterend', quick);
-    quick.hidden = true;
+    // Shared practice toolbar is already placed below the navigation.
     const guidedControls = document.querySelector('#practice .guided-controls');
     const guidedMonitor = document.querySelector('#practice .practice-monitor');
     if (guidedControls && guidedMonitor) {
@@ -38,7 +36,7 @@
         const focused = name === 'practice' || name === 'quest';
         document.body.classList.toggle('apk-practice-active', focused);
         fluteSettings.hidden = !['practice','quest','curriculum','sargam','fingering','improv','tools'].includes(name);
-        quick.hidden = !focused;
+        if(quick)quick.hidden = !focused;
       };
       window.tab('home');
     }
